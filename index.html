@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What's Your Session Style?</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+body {
+  margin: 0;
+  padding: 24px 16px 32px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: #ffffff;
+  color: #1B3A2F;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+}
+ 
+.quiz {
+  width: 100%;
+  max-width: 500px;
+}
+ 
+/* Header */
+.quiz-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+.quiz-eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #D4A04A;
+  margin-bottom: 8px;
+}
+.quiz-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: #1B3A2F;
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+.quiz-sub {
+  font-size: 13px;
+  color: #7A8B82;
+  line-height: 1.5;
+}
+ 
+/* Progress */
+.progress-track {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 24px;
+}
+.progress-step {
+  flex: 1;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(27,58,47,0.1);
+  transition: background 0.4s ease;
+}
+.progress-step.done { background: #1B3A2F; }
+.progress-step.active { background: #D4A04A; }
+ 
+/* Question card */
+.question-card {
+  background: #F8F6F2;
+  border-radius: 16px;
+  padding: 24px 20px;
+  margin-bottom: 12px;
+  display: none;
+  animation: fadeUp 0.3s ease;
+}
+.question-card.visible { display: block; }
+ 
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+ 
+.q-number {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7A8B82;
+  margin-bottom: 8px;
+}
+.q-text {
+  font-size: 17px;
+  font-weight: 700;
+  color: #1B3A2F;
+  line-height: 1.35;
+  margin-bottom: 18px;
+}
+ 
+/* Options */
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.option-btn {
+  background: #ffffff;
+  border: 2px solid rgba(27,58,47,0.12);
+  border-radius: 12px;
+  padding: 16px 12px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.option-btn:hover {
+  border-color: #1B3A2F;
+  background: #f0ede8;
+}
+.option-btn.selected {
+  border-color: #1B3A2F;
+  background: #1B3A2F;
+}
+.option-btn.selected .opt-emoji { filter: none; }
+.option-btn.selected .opt-label { color: #ffffff; }
+ 
+.opt-emoji {
+  font-size: 26px;
+  display: block;
+  margin-bottom: 8px;
+  line-height: 1;
+}
+.opt-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1B3A2F;
+  line-height: 1.3;
+  transition: color 0.2s ease;
+}
+ 
+/* Result card */
+.result-card {
+  display: none;
+  border-radius: 16px;
+  overflow: hidden;
+  animation: fadeUp 0.4s ease;
+}
+.result-card.visible { display: block; }
+ 
+.result-top {
+  background: #1B3A2F;
+  padding: 28px 24px 24px;
+  text-align: center;
+}
+.result-badge {
+  display: inline-block;
+  background: #D4A04A;
+  color: #1B3A2F;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 5px 14px;
+  border-radius: 99px;
+  margin-bottom: 14px;
+}
+.result-headline {
+  font-size: 22px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.25;
+  margin-bottom: 10px;
+}
+.result-desc {
+  font-size: 14px;
+  color: rgba(255,255,255,0.75);
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+.result-cta {
+  display: inline-block;
+  background: #D4A04A;
+  color: #1B3A2F;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 12px 28px;
+  border-radius: 99px;
+  transition: filter 0.2s ease;
+}
+.result-cta:hover { filter: brightness(1.08); }
+ 
+.result-bottom {
+  background: #F8F6F2;
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.result-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tag {
+  font-size: 11px;
+  font-weight: 600;
+  color: #1B3A2F;
+  background: rgba(27,58,47,0.08);
+  padding: 4px 10px;
+  border-radius: 99px;
+}
+.retake-btn {
+  background: none;
+  border: 1.5px solid rgba(27,58,47,0.2);
+  border-radius: 99px;
+  padding: 7px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #7A8B82;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+.retake-btn:hover { border-color: #1B3A2F; color: #1B3A2F; }
+</style>
+</head>
+<body>
+ 
+<div class="quiz">
+ 
+  <div class="quiz-header">
+    <p class="quiz-eyebrow">Quick Quiz</p>
+    <h2 class="quiz-title">What's Your Session Style?</h2>
+    <p class="quiz-sub">3 questions. Find out if the Timothy is your kind of blunt.</p>
+  </div>
+ 
+  <div class="progress-track">
+    <div class="progress-step active" id="step-0"></div>
+    <div class="progress-step" id="step-1"></div>
+    <div class="progress-step" id="step-2"></div>
+  </div>
+ 
+  <!-- Q1 -->
+  <div class="question-card visible" id="q0">
+    <p class="q-number">Question 1 of 3</p>
+    <p class="q-text">How are you smoking today?</p>
+    <div class="options">
+      <button class="option-btn" onclick="answer(0, 'solo')">
+        <span class="opt-emoji">🧘</span>
+        <span class="opt-label">Solo — just me and the vibe</span>
+      </button>
+      <button class="option-btn" onclick="answer(0, 'crew')">
+        <span class="opt-emoji">🤝</span>
+        <span class="opt-label">With the crew — passing it around</span>
+      </button>
+    </div>
+  </div>
+ 
+  <!-- Q2 -->
+  <div class="question-card" id="q1">
+    <p class="q-number">Question 2 of 3</p>
+    <p class="q-text">What's the energy tonight?</p>
+    <div class="options">
+      <button class="option-btn" onclick="answer(1, 'lowkey')">
+        <span class="opt-emoji">🌙</span>
+        <span class="opt-label">Low-key — couch, playlist, nothing to prove</span>
+      </button>
+      <button class="option-btn" onclick="answer(1, 'fullsend')">
+        <span class="opt-emoji">🔥</span>
+        <span class="opt-label">Full send — we're going all in tonight</span>
+      </button>
+    </div>
+  </div>
+ 
+  <!-- Q3 -->
+  <div class="question-card" id="q2">
+    <p class="q-number">Question 3 of 3</p>
+    <p class="q-text">How do you like your smoke?</p>
+    <div class="options">
+      <button class="option-btn" onclick="answer(2, 'quick')">
+        <span class="opt-emoji">⚡</span>
+        <span class="opt-label">Quick and potent — get there fast</span>
+      </button>
+      <button class="option-btn" onclick="answer(2, 'slow')">
+        <span class="opt-emoji">🕯️</span>
+        <span class="opt-label">Slow burn — make it last</span>
+      </button>
+    </div>
+  </div>
+ 
+  <!-- Result -->
+  <div class="result-card" id="result">
+    <div class="result-top">
+      <span class="result-badge">Your Match</span>
+      <h3 class="result-headline" id="result-headline">The Timothy is built for you.</h3>
+      <p class="result-desc" id="result-desc">Loading your result...</p>
+      <a class="result-cta" href="https://mood.com/product/timothy" target="_blank" rel="noopener">Shop the Timothy →</a>
+    </div>
+    <div class="result-bottom">
+      <div class="result-tags" id="result-tags"></div>
+      <button class="retake-btn" onclick="retake()">Retake</button>
+    </div>
+  </div>
+ 
+</div>
+ 
+<script>
+  var answers = {};
+ 
+  var results = {
+    solo_lowkey_quick:   { h: "The Timothy — your solo power move.",        d: "You know what you want and you don't mess around. The Timothy's THCa flower and diamond dust hit fast and hit right. No crew required.",           tags: ["Solo", "Potent", "Efficient"] },
+    solo_lowkey_slow:    { h: "The Timothy — slow it down, just you.",       d: "A long, quiet session with a blunt that actually holds up. The Timothy's slow-burning wrap and live rosin make for exactly the kind of night you had in mind.", tags: ["Solo", "Slow Burn", "Chill"] },
+    solo_fullsend_quick: { h: "The Timothy — solo and absolutely sending it.", d: "Going all in by yourself takes a certain kind of confidence. The Timothy's triple-stack of flower, rosin, and diamond dust is ready when you are.",   tags: ["Solo", "High Potency", "Bold"] },
+    solo_fullsend_slow:  { h: "The Timothy — a full solo ceremony.",          d: "You're not rushing anything. The Timothy's 2.5g slow-burning blunt gives you the whole experience — start to finish, no compromises.",                 tags: ["Solo", "Slow Burn", "Premium"] },
+    crew_lowkey_quick:   { h: "The Timothy — easy pass, big impact.",         d: "Low-key night with the crew doesn't mean settling. One Timothy going around the circle hits different than anything else on the coffee table.",           tags: ["Social", "Potent", "Easy Pass"] },
+    crew_lowkey_slow:    { h: "The Timothy — made to be shared.",              d: "Great conversation deserves a blunt that keeps up. The Timothy burns slow enough for everyone to get a turn and still have more to say.",                  tags: ["Social", "Slow Burn", "Shareable"] },
+    crew_fullsend_quick: { h: "The Timothy — the one you pull out last.",      d: "You've been waiting for the right moment. When the crew is locked in and ready to go, the Timothy is the blunt you reach for.",                           tags: ["Social", "Full Send", "Statement"] },
+    crew_fullsend_slow:  { h: "The Timothy — the session blunt.",              d: "Big group, big night, big blunt. The Timothy's 2.5g slow burn is built for exactly this — passing all night, nobody going home early.",                   tags: ["Social", "Slow Burn", "All Night"] }
+  };
+ 
+  function answer(q, val) {
+    answers[q] = val;
+ 
+    // Highlight selected
+    var card = document.getElementById('q' + q);
+    var btns = card.querySelectorAll('.option-btn');
+    btns.forEach(function(b) { b.classList.remove('selected'); });
+    event.currentTarget.classList.add('selected');
+ 
+    setTimeout(function() {
+      if (q < 2) {
+        // Move to next question
+        card.classList.remove('visible');
+        document.getElementById('q' + (q + 1)).classList.add('visible');
+        // Update progress
+        document.getElementById('step-' + q).classList.remove('active');
+        document.getElementById('step-' + q).classList.add('done');
+        document.getElementById('step-' + (q + 1)).classList.add('active');
+      } else {
+        // Show result
+        showResult();
+      }
+    }, 300);
+  }
+ 
+  function showResult() {
+    var key = [answers[0], answers[1], answers[2]].join('_');
+    var r = results[key] || results['solo_lowkey_slow'];
+ 
+    document.getElementById('result-headline').textContent = r.h;
+    document.getElementById('result-desc').textContent = r.d;
+ 
+    var tagsEl = document.getElementById('result-tags');
+    tagsEl.innerHTML = '';
+    r.tags.forEach(function(t) {
+      var span = document.createElement('span');
+      span.className = 'tag';
+      span.textContent = t;
+      tagsEl.appendChild(span);
+    });
+ 
+    // Hide all questions
+    [0,1,2].forEach(function(i) {
+      document.getElementById('q' + i).classList.remove('visible');
+      document.getElementById('step-' + i).classList.remove('active');
+      document.getElementById('step-' + i).classList.add('done');
+    });
+ 
+    document.getElementById('result').classList.add('visible');
+  }
+ 
+  function retake() {
+    answers = {};
+    [0,1,2].forEach(function(i) {
+      var card = document.getElementById('q' + i);
+      card.classList.remove('visible');
+      card.querySelectorAll('.option-btn').forEach(function(b) { b.classList.remove('selected'); });
+      document.getElementById('step-' + i).classList.remove('done', 'active');
+    });
+    document.getElementById('result').classList.remove('visible');
+    document.getElementById('step-0').classList.add('active');
+    document.getElementById('q0').classList.add('visible');
+  }
+</script>
+</body>
+</html>
